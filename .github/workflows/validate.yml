@@ -54,6 +54,10 @@ jobs:
         run: blender --background --factory-startup --python-exit-code 1 --python blender/enhance_rig.py -- --input artifacts/character_blockout.blend
       - name: Add independent finger controls (no render)
         run: blender --background --factory-startup --python-exit-code 1 --python blender/add_finger_rig.py -- --input artifacts/character_blockout.blend
+      - name: Add facial controls and viseme shapes (no render)
+        run: blender --background --factory-startup --python-exit-code 1 --python blender/add_facial_controls.py -- --input artifacts/character_blockout.blend
+      - name: Validate facial controls and visemes (no render)
+        run: blender --background --factory-startup --python-exit-code 1 --python blender/validate_face.py -- --input artifacts/character_blockout.blend
       - name: Test IK pose response (no render)
         run: blender --background --factory-startup --python-exit-code 1 --python blender/validate_rig.py -- --input artifacts/character_blockout.blend
       - name: Assert no video was rendered
