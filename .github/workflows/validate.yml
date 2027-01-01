@@ -2,6 +2,10 @@ name: Foundation Validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/validate.yml'
 
 permissions:
   contents: read
