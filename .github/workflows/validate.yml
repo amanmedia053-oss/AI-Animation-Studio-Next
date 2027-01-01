@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/validate.yml'
+      - 'blender/**'
+      - 'tests/**'
 
 permissions:
   contents: read
@@ -20,6 +22,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Identify Blender executable
+        run: |
+          command -v blender
+          readlink -f "$(command -v blender)"
+          blender --version
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -39,8 +46,12 @@ jobs:
         with:
           version: "4.5.3"
       - name: Verify Blender installation
-        run: blender --background --factory-startup --python-expr "import bpy; print('BLENDER_OK', bpy.app.version_string)"
-      - name: Build procedural character asset (no render)
+        run: |
+          command -v blender
+          readlink -f "$(command -v blender)"
+          blender --version
+          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_OK', bpy.app.version_string)"
+      - name: Build detailed character asset (no render)
         run: |
           mkdir -p artifacts
           blender --background --factory-startup --python-exit-code 1 --python blender/build_character.py -- --output artifacts/character_blockout.blend
