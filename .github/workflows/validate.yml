@@ -40,11 +40,6 @@ jobs:
         uses: bradyajohnston/setup-blender@v3
         with:
           version: "4.5.3"
-      - name: Identify Blender executable
-        run: |
-          command -v blender
-          readlink -f "$(command -v blender)"
-          blender --version
       - name: Verify Blender installation
         run: |
           command -v blender
@@ -55,6 +50,8 @@ jobs:
         run: |
           mkdir -p artifacts
           blender --background --factory-startup --python-exit-code 1 --python blender/build_character.py -- --output artifacts/character_blockout.blend
+      - name: Add and validate animator IK controls (no render)
+        run: blender --background --factory-startup --python-exit-code 1 --python blender/enhance_rig.py -- --input artifacts/character_blockout.blend
       - name: Assert no video was rendered
         run: |
           if find artifacts -type f \( -iname "*.mp4" -o -iname "*.mov" -o -iname "*.mkv" -o -iname "*.avi" \) | grep -q .; then exit 1; fi
