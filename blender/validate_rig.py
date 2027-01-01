@@ -17,6 +17,21 @@ def validate(path: Path):
     rig = bpy.data.objects.get("Humanoid_Advanced_Rig")
     if rig is None:
         raise RuntimeError("Rig asset not found")
+    expected_fingers = {"finger." + side + "." + str(n) for side in ("L", "R") for n in range(1, 5)}
+    expected_fingers.update({"thumb." + side for side in ("L", "R")})
+    missing = expected_fingers.difference(rig.data.bones.keys())
+    if missing:
+        raise RuntimeError("Finger rig bones missing: " + str(sorted(missing)))
+    for side in ("L", "R"):
+        for n in range(1, 5):
+            obj = bpy.data.objects.get("Hand " + side + " | finger " + str(n))
+            if obj is None or ("finger." + side + "." + str(n)) not in {g.name for g in obj.vertex_groups}:
+                raise RuntimeError("Finger mesh is not bound to its control: " + side + "/" + str(n))
+        thumb = bpy.data.objects.get("Hand " + side + " | thumb")
+        if thumb is None or ("thumb." + side) not in {g.name for g in thumb.vertex_groups}:
+            raise RuntimeError("Thumb mesh is not bound to its control: " + side)
+    print("FINGER_BINDING_VALIDATION_OK controls=10")
+
     tested = 0
     for side in ("L", "R"):
         for control, chain in ((f"hand_ik.{side}", f"forearm.{side}"), (f"foot_ik.{side}", f"shin.{side}")):
