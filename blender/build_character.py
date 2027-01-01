@@ -1,5 +1,6 @@
 """Build a simple rigged humanoid blockout .blend asset; does not render."""
 import argparse
+import sys
 from pathlib import Path
 
 
@@ -36,4 +37,6 @@ def build(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="artifacts/character_blockout.blend")
-    build(Path(parser.parse_args().output))
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    args = parser.parse_args(argv)
+    build(Path(args.output))
