@@ -60,6 +60,10 @@ jobs:
         run: blender --background --factory-startup --python-exit-code 1 --python blender/validate_face.py -- --input artifacts/character_blockout.blend
       - name: Test IK pose response (no render)
         run: blender --background --factory-startup --python-exit-code 1 --python blender/validate_rig.py -- --input artifacts/character_blockout.blend
+      - name: Create procedural animation actions (no render)
+        run: blender --background --factory-startup --python-exit-code 1 --python blender/create_animations.py -- --input artifacts/character_blockout.blend
+      - name: Validate procedural animation actions (no render)
+        run: blender --background --factory-startup --python-exit-code 1 --python blender/validate_animations.py -- --input artifacts/character_blockout.blend
       - name: Assert no video was rendered
         run: |
           if find artifacts -type f \( -iname "*.mp4" -o -iname "*.mov" -o -iname "*.mkv" -o -iname "*.avi" \) | grep -q .; then exit 1; fi
