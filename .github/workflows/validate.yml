@@ -1,0 +1,59 @@
+name: Foundation Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - "blender/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/validate.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Install Blender
+        uses: bradyajohnston/setup-blender@v3
+        with:
+          blender-version: "4.5.3"
+      - name: Check environment
+        run: python tools/check_environment.py
+      - name: Compile Python source
+        run: python -m compileall -q tools blender tests
+      - name: Unit tests
+        run: python -m pytest -q
+      - name: Build procedural character asset (no render)
+        run: |
+          mkdir -p artifacts
+          blender --background --factory-startup --python blender/build_character.py -- --output artifacts/character_blockout.blend
+      - name: Assert no video was rendered
+        run: |
+          if find . -type f \( -iname "*.mp4" -o -iname "*.mov" -o -iname "*.mkv" -o -iname "*.avi" \) | grep -q .; then exit 1; fi
+          test -s artifacts/character_blockout.blend
+          echo "VALIDATION_ASSET_OK_NO_VIDEO_RENDERED"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: character-blockout-blend
+          path: artifacts/character_blockout.blend
+          if-no-files-found: error
+          retention-days: 7
