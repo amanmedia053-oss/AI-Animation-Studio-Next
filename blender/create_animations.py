@@ -21,6 +21,8 @@ def make_action(rig, name, frames):
     if rig.animation_data is None:
         rig.animation_data_create()
     action = bpy.data.actions.new(name)
+    # Keep reusable actions in the .blend even while no action is actively assigned.
+    action.use_fake_user = True
     rig.animation_data.action = action
     for frame, pose in frames:
         key_pose(rig, frame, pose)
