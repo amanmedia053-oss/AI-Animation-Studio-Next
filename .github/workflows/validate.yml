@@ -43,7 +43,7 @@ jobs:
       - name: Build procedural character asset (no render)
         run: |
           mkdir -p artifacts
-          blender --background --factory-startup --python blender/build_character.py -- --output artifacts/character_blockout.blend
+          blender --background --factory-startup --python-exit-code 1 --python blender/build_character.py -- --output artifacts/character_blockout.blend
       - name: Assert no video was rendered
         run: |
           if find artifacts -type f \( -iname "*.mp4" -o -iname "*.mov" -o -iname "*.mkv" -o -iname "*.avi" \) | grep -q .; then exit 1; fi
